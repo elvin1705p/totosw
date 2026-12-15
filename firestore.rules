@@ -1,0 +1,129 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.matches('^[0-9]{6}$');
+    }
+
+    function isValidSignalingRoom(data) {
+      return data.receiverUid is string && data.receiverUid.size() >= 1 && data.receiverUid.size() <= 128 &&
+             data.receiverName is string && data.receiverName.size() >= 1 && data.receiverName.size() <= 80 &&
+             data.offerSdp is string && data.offerSdp.size() >= 10 && data.offerSdp.size() <= 32768 &&
+             data.receiverIce is list && data.receiverIce.size() <= 40 &&
+             (data.receiverIce.size() == 0 || (data.receiverIce[0] is string && data.receiverIce[0].size() <= 1500)) &&
+             data.senderIce is list && data.senderIce.size() <= 40 &&
+             (data.senderIce.size() == 0 || (data.senderIce[0] is string && data.senderIce[0].size() <= 1500)) &&
+             (!('senderUid' in data) || (data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128)) &&
+             (!('senderName' in data) || (data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80)) &&
+             (!('answerSdp' in data) || (data.answerSdp is string && data.answerSdp.size() >= 10 && data.answerSdp.size() <= 32768)) &&
+             data.status in ['waiting', 'paired', 'transferring', 'completed', 'cancelled'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTransferSession(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.direction in ['sent', 'received'] &&
+             data.peerName is string && data.peerName.size() >= 1 && data.peerName.size() <= 80 &&
+             data.roomCode is string && isValidRoomCode(data.roomCode) &&
+             data.fileCount is int && data.fileCount >= 1 && data.fileCount <= 10000 &&
+             data.totalBytes is int && data.totalBytes >= 0 &&
+             data.status in ['completed', 'cancelled', 'failed'] &&
+             data.fileNames is list && data.fileNames.size() <= 50 &&
+             (data.fileNames.size() == 0 || (data.fileNames[0] is string && data.fileNames[0].size() <= 255)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // WebRTC signaling rooms keyed by 6-digit pairing code
+    match /rooms/{roomCode} {
+      // Only someone holding the exact 6-digit code can read the room; listing all rooms is forbidden
+      allow get: if isSignedIn() && isValidRoomCode(roomCode);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidRoomCode(roomCode) &&
+                       incoming().receiverUid == request.auth.uid &&
+                       incoming().status == 'waiting' &&
+                       incoming().keys().hasAll(['receiverUid', 'receiverName', 'offerSdp', 'receiverIce', 'senderIce', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['receiverUid', 'receiverName', 'offerSdp', 'receiverIce', 'senderIce', 'status', 'createdAt', 'updatedAt']) &&
+                       isValidSignalingRoom(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidRoomCode(roomCode) &&
+                       existing().status != 'completed' &&
+                       existing().status != 'cancelled' &&
+                       incoming().receiverUid == existing().receiverUid &&
+                       incoming().receiverName == existing().receiverName &&
+                       incoming().offerSdp == existing().offerSdp &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidSignalingRoom(incoming()) && (
+                         // Action 1: Sender joins waiting room with SDP answer
+                         (existing().status == 'waiting' &&
+                          !('senderUid' in existing()) &&
+                          'senderUid' in incoming() &&
+                          'senderName' in incoming() &&
+                          'answerSdp' in incoming() &&
+                          incoming().senderUid == request.auth.uid &&
+                          incoming().status == 'paired' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['senderUid', 'senderName', 'answerSdp', 'status', 'updatedAt'])) ||
+                         // Action 2: Receiver appends ICE candidates
+                         (request.auth.uid == existing().receiverUid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['receiverIce', 'updatedAt'])) ||
+                         // Action 3: Sender appends ICE candidates
+                         ('senderUid' in existing() &&
+                          request.auth.uid == existing().senderUid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['senderIce', 'updatedAt'])) ||
+                         // Action 4: Either participant updates non-terminal -> next status
+                         ((request.auth.uid == existing().receiverUid || ('senderUid' in existing() && request.auth.uid == existing().senderUid)) &&
+                          incoming().status in ['transferring', 'completed', 'cancelled'] &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidRoomCode(roomCode) &&
+                       (request.auth.uid == existing().receiverUid ||
+                        ('senderUid' in existing() && request.auth.uid == existing().senderUid));
+    }
+
+    // Per-user transfer session history
+    match /users/{userId}/sessions/{sessionId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(sessionId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(sessionId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'direction', 'peerName', 'roomCode', 'fileCount', 'totalBytes', 'status', 'fileNames', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'direction', 'peerName', 'roomCode', 'fileCount', 'totalBytes', 'status', 'fileNames', 'createdAt', 'updatedAt']) &&
+                       isValidTransferSession(incoming(), userId);
+
+      allow update: if false;
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(sessionId);
+    }
+  }
+}

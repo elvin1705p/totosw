@@ -1,0 +1,6 @@
+{
+  "name": "Toto Switch",
+  "description": "Transferencia rápida de archivos entre dos dispositivos vía WebRTC DataChannels con código de 6 dígitos o QR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">Toto Switch</string>
+
+    <string name="auth_title">Transfiere todo al instante</string>
+    <string name="auth_subtitle">Conecta dos dispositivos por Wi-Fi o datos móviles usando WebRTC DataChannels y sincronización en tiempo real.</string>
+    <string name="auth_feat_webrtc_title">Transferencia P2P de 16 KB</string>
+    <string name="auth_feat_webrtc_desc">Control de flujo inteligente para fotos, videos y archivos pesados sin saturar la memoria.</string>
+    <string name="auth_feat_qr_title">Código de 6 dígitos o QR</string>
+    <string name="auth_feat_qr_desc">Emparejamiento instantáneo escaneando el QR o ingresando el código.</string>
+    <string name="auth_feat_sync_title">Historial en la nube</string>
+    <string name="auth_feat_sync_desc">Guarda tus sesiones de envío y recepción de forma segura con Google.</string>
+    <string name="sign_in_with_google">Continuar con Google</string>
+
+    <string name="home_badge_p2p">WebRTC P2P · Wi-Fi y Datos</string>
+    <string name="home_headline">Transferencia directa</string>
+    <string name="home_subheadline">Sin cables ni compresión. Elige el rol de este dispositivo.</string>
+    <string name="home_choose_role">¿Qué deseas hacer?</string>
+    <string name="role_send_title">Enviar datos</string>
+    <string name="role_send_desc">Elige fotos, videos, documentos, audio, contactos o APK y compártelos al instante.</string>
+    <string name="role_receive_title">Recibir datos</string>
+    <string name="role_receive_desc">Genera un código de 6 dígitos y QR para vincular el otro dispositivo.</string>
+    <string name="home_footer_spec">Bloques 16 KB · Control de flujo · Cifrado DTLS</string>
+
+    <string name="sender_select_title">Seleccionar archivos</string>
+    <string name="sender_categories_hint">Elige una o varias categorías para agregar archivos a tu envío.</string>
+    <string name="sender_selected_list_header">Archivos preparados</string>
+    <string name="sender_continue">Continuar</string>
+    <string name="sender_pair_title">Emparejar receptor</string>
+    <string name="sender_enter_code_title">Ingresa el código de 6 dígitos</string>
+    <string name="sender_enter_code_desc">Escribe el código que aparece en el dispositivo receptor o escanea su código QR.</string>
+    <string name="sender_connect_btn">Vincular y enviar</string>
+    <string name="sender_scan_qr_btn">Escanear código QR</string>
+
+    <string name="receiver_title">Recibir datos</string>
+    <string name="receiver_waiting_hint">Buscando dispositivo emisor...</string>
+    <string name="receiver_instructions">Ingresa este código en el otro dispositivo o escanea el QR para iniciar la transferencia.</string>
+    <string name="receiver_code_label">CÓDIGO DE EMPAREJAMIENTO</string>
+
+    <string name="qr_scanner_title">Escanear código QR</string>
+    <string name="qr_align_hint">Apunta la cámara al código QR mostrado en el dispositivo receptor.</string>
+    <string name="qr_permission_title">Permiso de cámara requerido</string>
+    <string name="qr_permission_desc">Necesitamos acceso a la cámara para escanear el código QR de emparejamiento.</string>
+    <string name="qr_grant_camera">Permitir cámara</string>
+    <string name="qr_manual_fallback">Ingresar código manualmente</string>
+
+    <string name="transfer_sending_title">Enviando archivos</string>
+    <string name="transfer_receiving_title">Recibiendo archivos</string>
+    <string name="transfer_cancel_btn">Cancelar transferencia</string>
+    <string name="transfer_save_all">Guardar todos</string>
+    <string name="transfer_home_btn">Finalizar</string>
+    <string name="receiver_apk_notice_title">Instalación de aplicaciones (APK)</string>
+    <string name="receiver_apk_notice_body">Recuerda activar "Instalar aplicaciones de origen desconocido" en los ajustes de tu dispositivo para poder instalarlo tras la descarga.</string>
+    <string name="receiver_open_import_contacts">Abrir e importar en Contactos</string>
+    <string name="contacts_picker_title">Seleccionar contactos</string>
+    <string name="contacts_from_phone_btn">Desde el teléfono</string>
+    <string name="contacts_import_vcf_btn">Importar archivo (.vcf)</string>
+    <string name="contacts_search_hint">Buscar por nombre, teléfono o correo</string>
+    <string name="contacts_permission_fallback">Permiso de contactos no concedido. Puedes importar un archivo .vcf como respaldo.</string>
+
+    <string name="history_title">Historial de sesiones</string>
+    <string name="history_empty_title">Sin transferencias aún</string>
+    <string name="history_empty_desc">Tus envíos y recepciones aparecerán aquí automáticamente.</string>
+
+    <string name="cancel">Cancelar</string>
+    <string name="cd_back">Volver</string>
+    <string name="cd_history">Historial de transferencias</string>
+    <string name="cd_toggle_theme">Cambiar tema claro u oscuro</string>
+    <string name="cd_sign_out">Cerrar sesión</string>
+    <string name="cd_hero_illustration">Ilustración de transferencia entre dispositivos</string>
+    <string name="cd_clear_selection">Limpiar selección</string>
+    <string name="cd_add_files">Agregar archivos</string>
+    <string name="cd_remove_file">Quitar archivo</string>
+    <string name="cd_copy_code">Copiar código</string>
+    <string name="cd_qr_code">Código QR de emparejamiento</string>
+    <string name="cd_download_file">Descargar archivo</string>
+    <string name="cd_open_file">Abrir archivo</string>
+    <string name="cd_completed">Completado</string>
+    <string name="cd_delete_session">Eliminar sesión</string>
+</resources>
