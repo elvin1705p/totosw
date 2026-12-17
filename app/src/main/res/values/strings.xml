@@ -1,3 +1,4 @@
+
 <resources>
     <string name="app_name">Toto Switch</string>
 
@@ -76,4 +77,6 @@
     <string name="cd_open_file">Abrir archivo</string>
     <string name="cd_completed">Completado</string>
     <string name="cd_delete_session">Eliminar sesión</string>
+
+    <string name="default_web_client_id" translatable="false">placeholder_web_client_id</string>
 </resources>
